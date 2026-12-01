@@ -1,7 +1,7 @@
 const { readFile } = require('../utils');
 
 (async () => {
-  const input = await readFile('day3.txt');
+  const input = await readFile('2022/Kotlin/src/main/inputs/day3.txt');
   console.log(rucksackReorganization(input));
   console.log(rucksackReorganizationPart2(input));
 })();

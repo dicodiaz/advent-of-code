@@ -1,9 +1,11 @@
-const readFile = async (file, callback) => {
+const fs = require('fs');
+const readline = require('readline');
+const { EOL } = require('os');
+
+const readFile = async (path, callback) => {
   const input = [];
-  const fs = require('fs');
-  const readline = require('readline');
   const rl = readline.createInterface({
-    input: fs.createReadStream(`2025/inputs/${file}`),
+    input: fs.createReadStream(path),
     crlfDelay: Infinity,
   });
   rl.on('line', (line) => {
@@ -14,4 +16,24 @@ const readFile = async (file, callback) => {
   return input;
 };
 
-module.exports = { readFile };
+const readFileAndSaveAsJS = async (path) => {
+  const input = [];
+  const rl = readline.createInterface({
+    input: fs.createReadStream(path),
+    crlfDelay: Infinity,
+  });
+  const newPath = path.replace('.txt', '.js');
+  const writeStream = fs.createWriteStream(newPath, {
+    encoding: 'utf8',
+  });
+
+  writeStream.write(`export const input = [${EOL}`);
+  for await (const line of rl) {
+    writeStream.write(`  '${line}', ${EOL}`);
+  }
+  writeStream.write(`];${EOL}`);
+
+  await new Promise((res) => rl.once('close', res));
+};
+
+module.exports = { readFile, readFileAndSaveAsJS };
